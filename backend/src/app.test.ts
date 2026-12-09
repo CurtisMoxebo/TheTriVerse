@@ -10,6 +10,7 @@ import { createDefaultTtsRegistry, MockTtsProvider } from './plugins/tts';
 import {
   createDefaultVideoTypeRegistry,
   imageGuessVideoTypePlugin,
+  multipleChoiceVideoTypePlugin,
   quizVideoTypePlugin,
   tieredQuizVideoTypePlugin,
 } from './plugins/video-types';
@@ -63,10 +64,15 @@ describe('Express API integration tests', () => {
   it('lists health, pluggable video types, assets, and TTS voices', async () => {
     const health = await request(app).get('/api/health').expect(200);
     expect(health.body.status).toBe('ok');
-    expect(health.body.videoTypes).toEqual(['quiz', 'image-guess', 'tiered-quiz']);
+    expect(health.body.videoTypes).toEqual([
+      'quiz',
+      'image-guess',
+      'tiered-quiz',
+      'multiple-choice',
+    ]);
 
     const types = await request(app).get('/api/video-types').expect(200);
-    expect(types.body.videoTypes).toHaveLength(3);
+    expect(types.body.videoTypes).toHaveLength(4);
 
     const bgs = await request(app).get('/api/assets/backgrounds').expect(200);
     expect(bgs.body.backgrounds.length).toBeGreaterThanOrEqual(4);
@@ -110,6 +116,7 @@ describe('Express API integration tests', () => {
     ['quiz', quizVideoTypePlugin.metadata.sampleJson],
     ['image-guess', imageGuessVideoTypePlugin.metadata.sampleJson],
     ['tiered-quiz', tieredQuizVideoTypePlugin.metadata.sampleJson],
+    ['multiple-choice', multipleChoiceVideoTypePlugin.metadata.sampleJson],
   ])('creates, renders, and downloads a %s video via /api/jobs/:id/download', async (videoType, payload) => {
     const createRes = await request(app)
       .post('/api/jobs')

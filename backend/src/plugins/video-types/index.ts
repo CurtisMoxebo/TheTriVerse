@@ -2,6 +2,7 @@ import { COPY } from '../../config/copy';
 import { PluginRegistry } from '../../core/registry';
 import { VideoTypePlugin } from '../../types/plugins';
 import { imageGuessVideoTypePlugin } from './image-guess.plugin';
+import { multipleChoiceVideoTypePlugin } from './multiple-choice.plugin';
 import { quizVideoTypePlugin } from './quiz.plugin';
 import { tieredQuizVideoTypePlugin } from './tiered-quiz.plugin';
 
@@ -12,6 +13,7 @@ export function createDefaultVideoTypeRegistry(
     quizVideoTypePlugin,
     imageGuessVideoTypePlugin,
     tieredQuizVideoTypePlugin,
+    multipleChoiceVideoTypePlugin,
   ]
 ): VideoTypeRegistry {
   const registry = new PluginRegistry<VideoTypePlugin<any>>(COPY.errors.unknownVideoType);
@@ -21,4 +23,9 @@ export function createDefaultVideoTypeRegistry(
   return registry;
 }
 
-export { quizVideoTypePlugin, imageGuessVideoTypePlugin, tieredQuizVideoTypePlugin };
+export {
+  quizVideoTypePlugin,
+  imageGuessVideoTypePlugin,
+  tieredQuizVideoTypePlugin,
+  multipleChoiceVideoTypePlugin,
+};
