@@ -1,5 +1,5 @@
 import { createApp } from './app';
-import { SERVER_DEFAULTS } from './config/defaults';
+import { SERVER_DEFAULTS } from './config/server';
 import { LocalAssetProvider } from './plugins/assets/local-asset.provider';
 import { createDefaultRendererRegistry } from './plugins/renderers';
 import { createDefaultTtsRegistry } from './plugins/tts';

@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import { describe, expect, it } from 'vitest';
 import { COPY, formatTemplate } from './copy';
 import {
@@ -9,6 +11,12 @@ import {
 } from './defaults';
 
 describe('config defaults and copy templates', () => {
+  it('keeps browser-shared defaults.ts and copy.ts free of Node built-in imports for Remotion bundling', () => {
+    const defaultsSrc = fs.readFileSync(path.join(__dirname, 'defaults.ts'), 'utf8');
+    const copySrc = fs.readFileSync(path.join(__dirname, 'copy.ts'), 'utf8');
+    expect(defaultsSrc).not.toMatch(/from\s+['"](path|fs|os|crypto)['"]/);
+    expect(copySrc).not.toMatch(/from\s+['"](path|fs|os|crypto)['"]/);
+  });
   it('enforces 9:16 portrait video defaults and 5-second default timer', () => {
     expect(VIDEO_DEFAULTS.WIDTH).toBe(1080);
     expect(VIDEO_DEFAULTS.HEIGHT).toBe(1920);
