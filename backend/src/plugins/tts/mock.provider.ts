@@ -1,4 +1,5 @@
-import { TtsProvider, TtsSynthesisResult, TtsVoice } from '../../types/plugins';
+import { VIDEO_DEFAULTS } from '../../config/defaults';
+import { TtsProvider, TtsSynthesisOptions, TtsSynthesisResult, TtsVoice } from '../../types/plugins';
 import { generateToneSamples, writeMonoWavFile } from '../../utils/wav';
 
 const MOCK_VOICES: TtsVoice[] = [
@@ -27,13 +28,15 @@ export class MockTtsProvider implements TtsProvider {
   async synthesizeToWav(
     text: string,
     voiceId: string,
-    outputPath: string
+    outputPath: string,
+    options?: TtsSynthesisOptions
   ): Promise<TtsSynthesisResult> {
     if (!this.hasVoice(voiceId)) {
       throw new Error(`Voice "${voiceId}" is not supported by provider "${this.id}".`);
     }
+    const speed = Math.max(0.5, options?.speed ?? VIDEO_DEFAULTS.TTS_SPEED);
     const wordCount = Math.max(1, text.trim().split(/\s+/).length);
-    const durationSec = Math.max(0.8, Math.min(8, wordCount * 0.34));
+    const durationSec = Math.max(0.6, Math.min(8, (wordCount * 0.34) / speed));
     const samples = generateToneSamples({
       durationSec,
       frequencies: [220, 330],

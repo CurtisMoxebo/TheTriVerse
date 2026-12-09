@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
-import { TtsProvider, TtsSynthesisResult, TtsVoice } from '../../types/plugins';
+import { VIDEO_DEFAULTS } from '../../config/defaults';
+import { TtsProvider, TtsSynthesisOptions, TtsSynthesisResult, TtsVoice } from '../../types/plugins';
 import { defaultLogger, Logger } from '../../utils/logger';
 import { getWavDurationSeconds, writeMonoWavFile } from '../../utils/wav';
 
@@ -66,7 +67,7 @@ export const KOKORO_VOICES: TtsVoice[] = [
 export interface KokoroModelLike {
   generate(
     text: string,
-    options: { voice: string }
+    options: { voice: string; speed?: number }
   ): Promise<{
     save?: (filePath: string) => Promise<void> | void;
     audio?: Float32Array;
@@ -129,16 +130,18 @@ export class KokoroTtsProvider implements TtsProvider {
   async synthesizeToWav(
     text: string,
     voiceId: string,
-    outputPath: string
+    outputPath: string,
+    options?: TtsSynthesisOptions
   ): Promise<TtsSynthesisResult> {
     if (!this.hasVoice(voiceId)) {
       throw new Error(`Voice "${voiceId}" is not supported by provider "${this.id}".`);
     }
 
+    const speed = options?.speed ?? VIDEO_DEFAULTS.TTS_SPEED;
     const start = Date.now();
     await fs.promises.mkdir(path.dirname(outputPath), { recursive: true });
     const model = await this.getModel();
-    const result = await model.generate(text, { voice: voiceId });
+    const result = await model.generate(text, { voice: voiceId, speed });
 
     if (typeof result.save === 'function') {
       await result.save(outputPath);

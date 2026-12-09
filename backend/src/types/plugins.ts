@@ -31,12 +31,21 @@ export interface TtsSynthesisResult {
   durationSec: number;
 }
 
+export interface TtsSynthesisOptions {
+  speed?: number;
+}
+
 export interface TtsProvider {
   readonly id: string;
   readonly displayName: string;
   listVoices(): TtsVoice[];
   hasVoice(voiceId: string): boolean;
-  synthesizeToWav(text: string, voiceId: string, outputPath: string): Promise<TtsSynthesisResult>;
+  synthesizeToWav(
+    text: string,
+    voiceId: string,
+    outputPath: string,
+    options?: TtsSynthesisOptions
+  ): Promise<TtsSynthesisResult>;
 }
 
 export interface RenderProgress {

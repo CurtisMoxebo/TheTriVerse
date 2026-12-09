@@ -23,6 +23,8 @@ describe('pluggable TTS providers', () => {
 
     expect(loader).toHaveBeenCalledTimes(1);
     expect(generate).toHaveBeenCalledTimes(2);
+    expect(generate).toHaveBeenNthCalledWith(1, 'Hello world', { voice: 'af_heart', speed: 1.2 });
+    expect(generate).toHaveBeenNthCalledWith(2, 'Second line', { voice: 'am_adam', speed: 1.2 });
     expect(res1.durationSec).toBeCloseTo(1.2, 2);
     expect(res2.durationSec).toBeCloseTo(1.2, 2);
     expect(fs.existsSync(out1)).toBe(true);

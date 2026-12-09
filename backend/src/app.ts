@@ -195,7 +195,7 @@ export function createApp(deps: AppDependencies) {
       const provider = deps.ttsProviders.getOrThrow(providerId);
       const hash = crypto
         .createHash('sha1')
-        .update(`${providerId}:${voiceId}:${text}`)
+        .update(`${providerId}:${voiceId}:${VIDEO_DEFAULTS.TTS_SPEED}:${text}`)
         .digest('hex')
         .slice(0, 16);
       const fileName = `${providerId}-${voiceId}-${hash}.wav`;

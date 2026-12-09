@@ -22,6 +22,7 @@ export const VIDEO_DEFAULTS = {
   DEFAULT_AUDIO_ID: 'audio-lofi-pulse',
   DEFAULT_TTS_PROVIDER_ID: 'kokoro',
   DEFAULT_TTS_VOICE_ID: 'af_heart',
+  TTS_SPEED: 1.2,
   DEFAULT_RENDERER_ID: 'remotion',
 } as const;
 
