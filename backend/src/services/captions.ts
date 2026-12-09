@@ -1,4 +1,10 @@
-import { WordTiming } from '../types/video';
+import { TtsClip, WordTiming } from '../types/video';
+
+export interface CaptionWindow {
+  windowStart: number;
+  activeGlobalIndex: number;
+  words: WordTiming[];
+}
 
 export function buildWordTimings(text: string, durationSec: number): WordTiming[] {
   const words = text
@@ -29,4 +35,28 @@ export function buildWordTimings(text: string, durationSec: number): WordTiming[
   }
 
   return timings;
+}
+
+export function getActiveCaptionWindow(
+  clip: TtsClip | undefined,
+  currentSec: number,
+  maxWordsPerWindow = 7
+): CaptionWindow | null {
+  if (!clip || clip.words.length === 0) {
+    return null;
+  }
+
+  let activeIndex = clip.words.findIndex(
+    (w) => currentSec >= w.startSec && currentSec < w.endSec
+  );
+  if (activeIndex === -1) {
+    activeIndex = currentSec >= clip.durationSec ? clip.words.length - 1 : 0;
+  }
+
+  const windowStart = Math.floor(activeIndex / maxWordsPerWindow) * maxWordsPerWindow;
+  return {
+    windowStart,
+    activeGlobalIndex: activeIndex,
+    words: clip.words.slice(windowStart, windowStart + maxWordsPerWindow),
+  };
 }

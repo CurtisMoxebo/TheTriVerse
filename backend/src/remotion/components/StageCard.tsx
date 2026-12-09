@@ -30,8 +30,8 @@ export const StageCard: React.FC<StageCardProps> = ({ scene, totalItems }) => {
           opacity: enter,
           backgroundColor: 'rgba(15, 23, 42, 0.76)',
           border: '2px solid rgba(255, 255, 255, 0.2)',
-          borderRadius: 36,
-          padding: '48px 40px',
+          borderRadius: 32,
+          padding: '32px 34px',
           textAlign: 'center',
           boxShadow: '0 24px 60px rgba(0,0,0,0.45)',
         }}
@@ -39,7 +39,7 @@ export const StageCard: React.FC<StageCardProps> = ({ scene, totalItems }) => {
         <div
           style={{
             fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-            fontSize: 64,
+            fontSize: 52,
             fontWeight: 900,
             color: '#FFFFFF',
             lineHeight: 1.15,
@@ -50,12 +50,12 @@ export const StageCard: React.FC<StageCardProps> = ({ scene, totalItems }) => {
         {scene.subtitle ? (
           <div
             style={{
-              marginTop: 22,
+              marginTop: 16,
               fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-              fontSize: 34,
+              fontSize: 30,
               fontWeight: 600,
               color: '#CBD5E1',
-              lineHeight: 1.35,
+              lineHeight: 1.3,
             }}
           >
             {scene.subtitle}
@@ -74,8 +74,8 @@ export const StageCard: React.FC<StageCardProps> = ({ scene, totalItems }) => {
           opacity: enter,
           backgroundColor: theme.badgeBg,
           border: `3px solid ${theme.accent}`,
-          borderRadius: 36,
-          padding: '48px 40px',
+          borderRadius: 32,
+          padding: '32px 36px',
           textAlign: 'center',
           boxShadow: `0 0 50px ${theme.glow}`,
         }}
@@ -83,7 +83,7 @@ export const StageCard: React.FC<StageCardProps> = ({ scene, totalItems }) => {
         <div
           style={{
             fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-            fontSize: 78,
+            fontSize: 66,
             fontWeight: 900,
             letterSpacing: 6,
             color: theme.accent,

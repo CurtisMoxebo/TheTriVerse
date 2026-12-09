@@ -1,5 +1,6 @@
 import React from 'react';
 import { useCurrentFrame, useVideoConfig } from 'remotion';
+import { getActiveCaptionWindow } from '../../services/captions';
 import { TtsClip } from '../../types/video';
 
 interface CaptionOverlayProps {
@@ -7,7 +8,7 @@ interface CaptionOverlayProps {
   accentColor?: string;
 }
 
-const MAX_WORDS_PER_WINDOW = 8;
+const MAX_WORDS_PER_WINDOW = 7;
 
 export const CaptionOverlay: React.FC<CaptionOverlayProps> = ({
   clip,
@@ -16,61 +17,62 @@ export const CaptionOverlay: React.FC<CaptionOverlayProps> = ({
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  if (!clip || clip.words.length === 0) {
+  const windowData = getActiveCaptionWindow(clip, frame / fps, MAX_WORDS_PER_WINDOW);
+  if (!windowData) {
     return null;
   }
-
-  const currentSec = frame / fps;
-  let activeIndex = clip.words.findIndex(
-    (w) => currentSec >= w.startSec && currentSec <= w.endSec
-  );
-  if (activeIndex === -1) {
-    activeIndex = currentSec > clip.durationSec ? clip.words.length - 1 : 0;
-  }
-
-  const windowStart = Math.floor(activeIndex / MAX_WORDS_PER_WINDOW) * MAX_WORDS_PER_WINDOW;
-  const visibleWords = clip.words.slice(windowStart, windowStart + MAX_WORDS_PER_WINDOW);
 
   return (
     <div
       style={{
         position: 'absolute',
-        bottom: 140,
-        left: 52,
-        right: 52,
+        bottom: 105,
+        left: 44,
+        right: 44,
+        zIndex: 50,
         display: 'flex',
         justifyContent: 'center',
+        pointerEvents: 'none',
       }}
     >
       <div
         style={{
-          backgroundColor: 'rgba(2, 6, 23, 0.82)',
-          border: '2px solid rgba(255, 255, 255, 0.16)',
+          backgroundColor: 'rgba(2, 6, 23, 0.9)',
+          border: `2.5px solid ${accentColor}88`,
           borderRadius: 28,
-          padding: '22px 32px',
+          padding: '20px 28px',
           maxWidth: '100%',
           display: 'flex',
           flexWrap: 'wrap',
+          alignItems: 'center',
           justifyContent: 'center',
-          gap: '10px 14px',
-          boxShadow: '0 16px 40px rgba(0, 0, 0, 0.45)',
+          gap: '10px 10px',
+          boxShadow: '0 18px 44px rgba(0, 0, 0, 0.6)',
         }}
       >
-        {visibleWords.map((wordTiming, idx) => {
-          const globalIdx = windowStart + idx;
-          const isCurrent = globalIdx === activeIndex;
-          const isSpoken = globalIdx < activeIndex;
+        {windowData.words.map((wordTiming, idx) => {
+          const globalIdx = windowData.windowStart + idx;
+          const isCurrent = globalIdx === windowData.activeGlobalIndex;
+          const isSpoken = globalIdx < windowData.activeGlobalIndex;
           return (
             <span
               key={`${globalIdx}-${wordTiming.word}`}
               style={{
+                display: 'inline-block',
                 fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
                 fontSize: 40,
                 fontWeight: isCurrent ? 900 : 700,
                 lineHeight: 1.2,
-                color: isCurrent ? accentColor : isSpoken ? '#F8FAFC' : 'rgba(226, 232, 240, 0.65)',
+                padding: isCurrent ? '6px 16px' : '6px 6px',
+                borderRadius: 14,
+                backgroundColor: isCurrent ? accentColor : 'transparent',
+                color: isCurrent
+                  ? '#020617'
+                  : isSpoken
+                    ? '#F8FAFC'
+                    : 'rgba(226, 232, 240, 0.58)',
                 transform: isCurrent ? 'scale(1.08)' : 'scale(1)',
-                textShadow: isCurrent ? `0 0 18px ${accentColor}66` : 'none',
+                boxShadow: isCurrent ? `0 0 24px ${accentColor}99` : 'none',
               }}
             >
               {wordTiming.word}

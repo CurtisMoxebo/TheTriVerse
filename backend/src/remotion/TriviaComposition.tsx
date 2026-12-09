@@ -70,7 +70,7 @@ export const TriviaComposition: React.FC<TriviaCompositionProps> = ({ timeline }
       {/* Scene Sequences */}
       {timeline.scenes.map((scene) => {
         const accent = scene.tier ? TIER_THEME[scene.tier].accent : '#38BDF8';
-        const showList = scene.kind !== 'intro' && scene.kind !== 'tier-banner';
+        const showList = timeline.items.length > 0;
 
         return (
           <Sequence
@@ -111,14 +111,15 @@ export const TriviaComposition: React.FC<TriviaCompositionProps> = ({ timeline }
             <div
               style={{
                 position: 'absolute',
-                top: 235,
-                bottom: 315,
-                left: 52,
-                right: 52,
+                top: 225,
+                bottom: 335,
+                left: 48,
+                right: 48,
                 display: 'flex',
                 flexDirection: 'column',
-                justifyContent: showList ? 'space-between' : 'center',
-                gap: 24,
+                justifyContent: 'space-between',
+                gap: 20,
+                overflow: 'hidden',
               }}
             >
               <StageCard scene={scene} totalItems={timeline.items.length} />
