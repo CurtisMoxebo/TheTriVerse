@@ -12,6 +12,7 @@ import { TtsRegistry } from './plugins/tts';
 import { VideoTypeRegistry } from './plugins/video-types';
 import { JobManager } from './services/jobManager';
 import { AssetProvider } from './types/plugins';
+import { defaultLogger, Logger } from './utils/logger';
 
 export interface AppDependencies {
   videoTypes: VideoTypeRegistry;
@@ -20,6 +21,7 @@ export interface AppDependencies {
   assets: AssetProvider;
   jobManager: JobManager;
   storageRoot: string;
+  logger?: Logger;
 }
 
 function getBaseUrl(req: Request): string {
@@ -29,9 +31,23 @@ function getBaseUrl(req: Request): string {
 }
 
 export function createApp(deps: AppDependencies) {
+  const logger = deps.logger ?? defaultLogger;
   const app = express();
   app.use(cors());
   app.use(express.json({ limit: '5mb' }));
+
+  // Complete HTTP request/response logging
+  app.use((req, res, next) => {
+    const start = Date.now();
+    res.on('finish', () => {
+      const level = res.statusCode >= 500 ? 'error' : res.statusCode >= 400 ? 'warn' : 'info';
+      logger.log(level, 'HTTP', `${req.method} ${req.originalUrl}`, {
+        status: res.statusCode,
+        elapsedMs: Date.now() - start,
+      });
+    });
+    next();
+  });
 
   const uploadsDir = path.join(deps.storageRoot, 'uploads');
   const outputsDir = path.join(deps.storageRoot, 'outputs');
@@ -59,7 +75,12 @@ export function createApp(deps: AppDependencies) {
     limits: { fileSize: SERVER_DEFAULTS.MAX_UPLOAD_SIZE_BYTES },
   });
 
-  // Health
+  // Health & Logs
+  app.get('/api/logs', (req: Request, res: Response) => {
+    const limit = Math.min(500, Math.max(1, Number(req.query.limit ?? 200)));
+    res.json({ logs: logger.getRecent(limit) });
+  });
+
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({
       status: 'ok',

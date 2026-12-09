@@ -76,6 +76,10 @@ describe('Express API integration tests', () => {
 
     const voices = await request(app).get('/api/tts/voices').expect(200);
     expect(voices.body.voices).toHaveLength(1);
+
+    const logs = await request(app).get('/api/logs').expect(200);
+    expect(Array.isArray(logs.body.logs)).toBe(true);
+    expect(logs.body.logs.length).toBeGreaterThan(0);
   });
 
   it('generates and caches a TTS voice preview', async () => {

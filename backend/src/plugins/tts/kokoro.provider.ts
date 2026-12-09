@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { TtsProvider, TtsSynthesisResult, TtsVoice } from '../../types/plugins';
+import { defaultLogger, Logger } from '../../utils/logger';
 import { getWavDurationSeconds, writeMonoWavFile } from '../../utils/wav';
 
 export const KOKORO_VOICES: TtsVoice[] = [
@@ -93,7 +94,8 @@ export class KokoroTtsProvider implements TtsProvider {
 
   constructor(
     private readonly loader: KokoroLoader = defaultKokoroLoader,
-    private readonly voices: TtsVoice[] = KOKORO_VOICES
+    private readonly voices: TtsVoice[] = KOKORO_VOICES,
+    private readonly logger: Logger = defaultLogger
   ) {}
 
   listVoices(): TtsVoice[] {
@@ -106,10 +108,20 @@ export class KokoroTtsProvider implements TtsProvider {
 
   private getModel(): Promise<KokoroModelLike> {
     if (!this.modelPromise) {
-      this.modelPromise = this.loader().catch((err) => {
-        this.modelPromise = null;
-        throw err;
-      });
+      const start = Date.now();
+      this.logger.info('TTS:Kokoro', 'Loading Kokoro ONNX model (first call may download ~80MB)');
+      this.modelPromise = this.loader()
+        .then((model) => {
+          this.logger.info('TTS:Kokoro', 'Kokoro model ready', { elapsedMs: Date.now() - start });
+          return model;
+        })
+        .catch((err) => {
+          this.logger.error('TTS:Kokoro', 'Failed to load Kokoro model', {
+            error: err instanceof Error ? err.message : String(err),
+          });
+          this.modelPromise = null;
+          throw err;
+        });
     }
     return this.modelPromise;
   }
@@ -123,6 +135,7 @@ export class KokoroTtsProvider implements TtsProvider {
       throw new Error(`Voice "${voiceId}" is not supported by provider "${this.id}".`);
     }
 
+    const start = Date.now();
     await fs.promises.mkdir(path.dirname(outputPath), { recursive: true });
     const model = await this.getModel();
     const result = await model.generate(text, { voice: voiceId });
@@ -130,11 +143,21 @@ export class KokoroTtsProvider implements TtsProvider {
     if (typeof result.save === 'function') {
       await result.save(outputPath);
       const durationSec = await getWavDurationSeconds(outputPath);
+      this.logger.debug('TTS:Kokoro', 'Synthesized clip', {
+        voiceId,
+        durationSec: Number(durationSec.toFixed(2)),
+        elapsedMs: Date.now() - start,
+      });
       return { filePath: outputPath, durationSec };
     }
 
     if (result.audio && result.sampling_rate) {
       const durationSec = await writeMonoWavFile(outputPath, result.audio, result.sampling_rate);
+      this.logger.debug('TTS:Kokoro', 'Synthesized clip', {
+        voiceId,
+        durationSec: Number(durationSec.toFixed(2)),
+        elapsedMs: Date.now() - start,
+      });
       return { filePath: outputPath, durationSec };
     }
 
