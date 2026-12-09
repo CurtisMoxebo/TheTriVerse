@@ -6,14 +6,20 @@ import { TRIVIA_COMPOSITION_ID } from '../../remotion/Root';
 import { RenderProgress, VideoRenderer } from '../../types/plugins';
 import { RenderTimeline } from '../../types/video';
 
+function resolveDefaultEntryPoint(): string {
+  const tsEntry = path.resolve(__dirname, '../../remotion/index.ts');
+  if (fs.existsSync(tsEntry)) {
+    return tsEntry;
+  }
+  return path.resolve(__dirname, '../../remotion/index.js');
+}
+
 export class RemotionVideoRenderer implements VideoRenderer {
   readonly id = 'remotion';
   readonly displayName = 'Remotion 9:16 Video Renderer';
   private serveUrlPromise: Promise<string> | null = null;
 
-  constructor(
-    private readonly entryPoint: string = path.resolve(__dirname, '../../remotion/index.ts')
-  ) {}
+  constructor(private readonly entryPoint: string = resolveDefaultEntryPoint()) {}
 
   private async getServeUrl(onProgress?: (progress: RenderProgress) => void): Promise<string> {
     if (!this.serveUrlPromise) {
