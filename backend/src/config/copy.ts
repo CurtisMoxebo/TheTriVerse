@@ -19,7 +19,7 @@ export const COPY = {
     tierAnnounce: 'Level {{tierLabel}}! Get ready.',
     questionPrefix: 'Number {{index}}. {{question}}',
     imagePrompt: 'Number {{index}}. What is this?',
-    answerReveal: 'The answer is {{answer}}.',
+    answerReveal: '{{answer}}',
     finalCommentPrompt: 'Think you know the last one? Drop your answer in the comments!',
     outro: 'How many did you get right? Follow for more!',
   },

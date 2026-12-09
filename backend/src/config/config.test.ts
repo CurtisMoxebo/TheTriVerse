@@ -49,4 +49,8 @@ describe('config defaults and copy templates', () => {
       'Hello World {{missing}}'
     );
   });
+
+  it('speaks only the answer on reveal without "The answer is" prefix', () => {
+    expect(formatTemplate(COPY.tts.answerReveal, { answer: 'Jupiter' })).toBe('Jupiter');
+  });
 });
