@@ -202,9 +202,12 @@ export function createApp(deps: AppDependencies) {
   });
 
   // Video Generation Jobs
-  app.post('/api/jobs', (req: Request, res: Response) => {
+  const handleCreateJob = (req: Request, res: Response, forcedVideoType?: string) => {
     try {
-      const { videoType, payload, settings } = req.body ?? {};
+      const body = req.body ?? {};
+      const videoType = forcedVideoType ?? body.videoType;
+      const payload = forcedVideoType ? (body.payload ?? body) : body.payload;
+      const settings = body.settings;
       const job = deps.jobManager.startJob({ videoType, payload, settings }, getBaseUrl(req));
       res.status(202).json({ job });
     } catch (err) {
@@ -219,7 +222,12 @@ export function createApp(deps: AppDependencies) {
         error: err instanceof Error ? err.message : String(err),
       });
     }
-  });
+  };
+
+  app.post('/api/jobs', (req: Request, res: Response) => handleCreateJob(req, res));
+  app.post('/api/jobs/:videoType', (req: Request, res: Response) =>
+    handleCreateJob(req, res, String(req.params.videoType))
+  );
 
   app.get('/api/jobs', (_req: Request, res: Response) => {
     res.json({ jobs: deps.jobManager.listJobs() });

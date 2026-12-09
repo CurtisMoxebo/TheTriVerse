@@ -135,6 +135,24 @@ describe('Express API integration tests', () => {
     expect(downloadRes.body.length).toBeGreaterThan(20);
   });
 
+  it('supports dynamic per-video-type creation endpoint POST /api/jobs/:videoType', async () => {
+    const res = await request(app)
+      .post('/api/jobs/quiz')
+      .send({
+        payload: quizVideoTypePlugin.metadata.sampleJson,
+        settings: {
+          ttsProviderId: 'mock',
+          ttsVoiceId: 'mock_default',
+          rendererId: 'mock',
+        },
+      })
+      .expect(202);
+
+    expect(res.body.job.videoType).toBe('quiz');
+    const finished = await pollUntilDone(res.body.job.id);
+    expect(finished.status).toBe('completed');
+  });
+
   it('returns 400 on invalid payloads and 404 on unknown job IDs', async () => {
     await request(app)
       .post('/api/jobs')
