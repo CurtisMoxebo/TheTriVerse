@@ -4,17 +4,17 @@ import { COPY } from '../../config/copy';
 import { CHOICE_KEYS } from '../../config/defaults';
 import { getActiveCaptionWindow } from '../../services/captions';
 import { TimelineScene } from '../../types/video';
-import { CaptionOverlay } from './CaptionOverlay';
 import { CountdownTimer } from './CountdownTimer';
 
 interface ViralMcqSceneProps {
   scene: TimelineScene;
+  totalItems: number;
 }
 
 const OUTLINE_SHADOW =
   '0 4px 14px rgba(0, 0, 0, 0.92), -2.5px -2.5px 0 #000000, 2.5px -2.5px 0 #000000, -2.5px 2.5px 0 #000000, 2.5px 2.5px 0 #000000';
 
-export const ViralMcqScene: React.FC<ViralMcqSceneProps> = ({ scene }) => {
+export const ViralMcqScene: React.FC<ViralMcqSceneProps> = ({ scene, totalItems }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -62,14 +62,14 @@ export const ViralMcqScene: React.FC<ViralMcqSceneProps> = ({ scene }) => {
             gap: '8px 16px',
           }}
         >
-          {/* Floating yellow question-number badge (top-right) */}
+          {/* Floating yellow question-number badge (top-left, e.g. 1/10) */}
           <div
             style={{
               position: 'absolute',
-              top: -42,
-              right: -24,
-              width: 96,
-              height: 96,
+              top: -46,
+              left: -26,
+              width: 112,
+              height: 112,
               borderRadius: '50%',
               backgroundColor: '#FACC15',
               border: '5px solid #1E293B',
@@ -78,12 +78,13 @@ export const ViralMcqScene: React.FC<ViralMcqSceneProps> = ({ scene }) => {
               alignItems: 'center',
               justifyContent: 'center',
               fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-              fontSize: 52,
+              fontSize: 36,
               fontWeight: 900,
               color: '#0F172A',
+              letterSpacing: -1,
             }}
           >
-            {scene.itemIndex ?? 1}
+            {`${scene.itemIndex ?? 1}/${totalItems}`}
           </div>
 
           {questionWords.map((word, idx) => {
@@ -224,11 +225,6 @@ export const ViralMcqScene: React.FC<ViralMcqSceneProps> = ({ scene }) => {
           </div>
         ) : null}
       </div>
-
-      {/* Synced TTS caption bar for reveal & comment-cta */}
-      {scene.kind === 'reveal' || scene.kind === 'comment-cta' ? (
-        <CaptionOverlay clip={scene.ttsClip} accentColor="#FACC15" />
-      ) : null}
     </AbsoluteFill>
   );
 };

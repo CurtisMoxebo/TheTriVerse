@@ -113,7 +113,7 @@ export const TriviaComposition: React.FC<TriviaCompositionProps> = ({ timeline }
             ) : null}
 
             {isViralMcq ? (
-              <ViralMcqScene scene={scene} />
+              <ViralMcqScene scene={scene} totalItems={timeline.items.length} />
             ) : (
               <>
                 {/* Main Visual Safe Zone */}
