@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { VIDEO_DEFAULTS } from '../config/defaults';
 import {
   imageGuessVideoTypePlugin,
+  multipleChoiceVideoTypePlugin,
   quizVideoTypePlugin,
   tieredQuizVideoTypePlugin,
 } from '../plugins/video-types';
@@ -129,5 +130,34 @@ describe('timeline builder', () => {
     expect(countdownScenes).toHaveLength(5);
     expect(countdownScenes[0].durationFrames).toBe(7 * VIDEO_DEFAULTS.FPS);
     expect(countdownScenes[0].imageUrl).toBe('https://flagcdn.com/w640/jp.png');
+  });
+
+  it('shows A/B/C options without leaking revealedOption until reveal, and keeps last question unrevealed', () => {
+    const payload = multipleChoiceVideoTypePlugin.payloadSchema.parse(
+      multipleChoiceVideoTypePlugin.metadata.sampleJson
+    );
+    const plan = multipleChoiceVideoTypePlugin.buildPlan(payload, baseSettings);
+    const segments = extractScriptSegments(plan);
+    const timeline = buildRenderTimeline({
+      plan,
+      ttsClips: makeFakeClips(segments),
+      background: fakeBg,
+      backgroundAudio: fakeAudio,
+      sfx: fakeSfx,
+      countdownSeconds: 5,
+    });
+
+    const firstQ = timeline.scenes.find((s) => s.id === 'scene-q-1');
+    const firstCountdown = timeline.scenes.find((s) => s.id === 'scene-countdown-1');
+    const firstReveal = timeline.scenes.find((s) => s.id === 'scene-reveal-1');
+    const lastCta = timeline.scenes.find((s) => s.kind === 'comment-cta');
+
+    expect(firstQ?.options).toEqual({ a: 'Jupiter', b: 'Saturn', c: 'Uranus' });
+    expect(firstQ?.revealedOption).toBeUndefined();
+    expect(firstCountdown?.options).toEqual({ a: 'Jupiter', b: 'Saturn', c: 'Uranus' });
+    expect(firstCountdown?.revealedOption).toBeUndefined();
+    expect(firstReveal?.revealedOption).toBe('b');
+    expect(lastCta?.options).toBeDefined();
+    expect(lastCta?.revealedOption).toBeUndefined();
   });
 });

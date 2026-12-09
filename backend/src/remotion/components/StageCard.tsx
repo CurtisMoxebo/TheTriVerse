@@ -1,7 +1,7 @@
 import React from 'react';
 import { Img, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { COPY, formatTemplate } from '../../config/copy';
-import { TIER_THEME } from '../../config/defaults';
+import { CHOICE_KEYS, TIER_THEME } from '../../config/defaults';
 import { TimelineScene } from '../../types/video';
 import { CountdownTimer } from './CountdownTimer';
 
@@ -209,14 +209,81 @@ export const StageCard: React.FC<StageCardProps> = ({ scene, totalItems }) => {
         <div
           style={{
             fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-            fontSize: 42,
+            fontSize: scene.options ? 36 : 42,
             fontWeight: 800,
             color: '#FFFFFF',
             textAlign: 'center',
-            lineHeight: 1.25,
+            lineHeight: 1.22,
           }}
         >
           {scene.questionText}
+        </div>
+      ) : null}
+
+      {scene.options ? (
+        <div
+          style={{
+            width: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 12,
+          }}
+        >
+          {CHOICE_KEYS.map((key) => {
+            const isCorrect = scene.kind === 'reveal' && scene.revealedOption === key;
+            const isDimmed = scene.kind === 'reveal' && Boolean(scene.revealedOption) && !isCorrect;
+            return (
+              <div
+                key={key}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 16,
+                  padding: '14px 20px',
+                  borderRadius: 18,
+                  transform: isCorrect ? `scale(${0.96 + enter * 0.06})` : 'scale(1)',
+                  opacity: isDimmed ? 0.42 : 1,
+                  backgroundColor: isCorrect
+                    ? 'rgba(16, 185, 129, 0.28)'
+                    : 'rgba(255, 255, 255, 0.08)',
+                  border: isCorrect
+                    ? '3px solid #34D399'
+                    : '1.5px solid rgba(255, 255, 255, 0.18)',
+                  boxShadow: isCorrect ? '0 0 28px rgba(52, 211, 153, 0.45)' : 'none',
+                }}
+              >
+                <div
+                  style={{
+                    width: 46,
+                    height: 46,
+                    borderRadius: 14,
+                    backgroundColor: isCorrect ? '#34D399' : accent,
+                    color: '#020617',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
+                    fontSize: 26,
+                    fontWeight: 900,
+                    flexShrink: 0,
+                  }}
+                >
+                  {key.toUpperCase()}
+                </div>
+                <div
+                  style={{
+                    fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
+                    fontSize: 30,
+                    fontWeight: isCorrect ? 900 : 700,
+                    color: isCorrect ? '#6EE7B7' : '#F8FAFC',
+                    flex: 1,
+                  }}
+                >
+                  {scene.options?.[key]}
+                </div>
+              </div>
+            );
+          })}
         </div>
       ) : null}
 
@@ -224,7 +291,7 @@ export const StageCard: React.FC<StageCardProps> = ({ scene, totalItems }) => {
         <CountdownTimer totalSeconds={scene.countdownSeconds} accentColor={accent} />
       ) : null}
 
-      {scene.kind === 'reveal' && scene.answerText ? (
+      {scene.kind === 'reveal' && scene.answerText && !scene.options ? (
         <div
           style={{
             transform: `scale(${0.85 + enter * 0.15})`,

@@ -126,6 +126,7 @@ export function buildRenderTimeline(params: {
       tier: item.tier,
       questionText: item.question,
       imageUrl: item.imageUrl,
+      options: item.options,
       ttsClip: qClip,
       revealedUpToIndex,
     });
@@ -139,6 +140,7 @@ export function buildRenderTimeline(params: {
       tier: item.tier,
       questionText: item.question,
       imageUrl: item.imageUrl,
+      options: item.options,
       countdownSeconds,
       revealedUpToIndex,
     });
@@ -158,6 +160,7 @@ export function buildRenderTimeline(params: {
         tier: item.tier,
         questionText: item.question,
         imageUrl: item.imageUrl,
+        options: item.options,
         title: COPY.overlay.commentCtaTitle,
         subtitle: COPY.overlay.commentCtaSubtitle,
         ttsClip: ctaClip,
@@ -180,6 +183,8 @@ export function buildRenderTimeline(params: {
         questionText: item.question,
         answerText: item.answer,
         imageUrl: item.imageUrl,
+        options: item.options,
+        revealedOption: item.correctOption,
         ttsClip: aClip,
         revealedUpToIndex,
       });
