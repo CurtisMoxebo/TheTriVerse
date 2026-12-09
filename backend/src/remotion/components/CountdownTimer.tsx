@@ -5,11 +5,13 @@ import { COPY } from '../../config/copy';
 interface CountdownTimerProps {
   totalSeconds: number;
   accentColor?: string;
+  size?: number;
 }
 
 export const CountdownTimer: React.FC<CountdownTimerProps> = ({
   totalSeconds,
   accentColor = '#38BDF8',
+  size = 186,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -29,11 +31,12 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
   });
   const scale = 1 + (1 - pulse) * 0.14;
 
-  const size = 186;
-  const strokeWidth = 14;
+  const strokeWidth = Math.round(size * 0.075);
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference * (1 - progress);
+  const numberFontSize = Math.round(size * 0.4);
+  const unitFontSize = Math.round(size * 0.18);
 
   return (
     <div
@@ -80,14 +83,14 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
           style={{
             position: 'absolute',
             fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-            fontSize: 74,
+            fontSize: numberFontSize,
             fontWeight: 900,
             color: '#FFFFFF',
             textShadow: `0 0 24px ${ringColor}`,
           }}
         >
           {displayNumber}
-          <span style={{ fontSize: 34, opacity: 0.8 }}>{COPY.overlay.countdownUnit}</span>
+          <span style={{ fontSize: unitFontSize, opacity: 0.8 }}>{COPY.overlay.countdownUnit}</span>
         </div>
       </div>
     </div>

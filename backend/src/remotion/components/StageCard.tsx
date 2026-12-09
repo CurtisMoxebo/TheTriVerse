@@ -156,11 +156,11 @@ export const StageCard: React.FC<StageCardProps> = ({ scene, totalItems }) => {
         backgroundColor: 'rgba(15, 23, 42, 0.78)',
         border: `2.5px solid ${scene.kind === 'comment-cta' ? '#FB7185' : accent}`,
         borderRadius: 34,
-        padding: '30px 32px',
+        padding: scene.options ? '22px 26px' : '30px 32px',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        gap: 22,
+        gap: scene.options ? 16 : 22,
         boxShadow: '0 22px 50px rgba(0, 0, 0, 0.45)',
       }}
     >
@@ -273,7 +273,7 @@ export const StageCard: React.FC<StageCardProps> = ({ scene, totalItems }) => {
                 <div
                   style={{
                     fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-                    fontSize: 30,
+                    fontSize: 28,
                     fontWeight: isCorrect ? 900 : 700,
                     color: isCorrect ? '#6EE7B7' : '#F8FAFC',
                     flex: 1,
@@ -281,6 +281,18 @@ export const StageCard: React.FC<StageCardProps> = ({ scene, totalItems }) => {
                 >
                   {scene.options?.[key]}
                 </div>
+                {isCorrect ? (
+                  <div
+                    style={{
+                      fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
+                      fontSize: 28,
+                      fontWeight: 900,
+                      color: '#34D399',
+                    }}
+                  >
+                    ✓
+                  </div>
+                ) : null}
               </div>
             );
           })}
@@ -288,19 +300,23 @@ export const StageCard: React.FC<StageCardProps> = ({ scene, totalItems }) => {
       ) : null}
 
       {scene.kind === 'countdown' && scene.countdownSeconds ? (
-        <CountdownTimer totalSeconds={scene.countdownSeconds} accentColor={accent} />
+        <CountdownTimer
+          totalSeconds={scene.countdownSeconds}
+          accentColor={accent}
+          size={scene.options ? 142 : 186}
+        />
       ) : null}
 
-      {scene.kind === 'reveal' && scene.answerText && !scene.options ? (
+      {scene.kind === 'reveal' && scene.answerText ? (
         <div
           style={{
             transform: `scale(${0.85 + enter * 0.15})`,
-            padding: '18px 36px',
+            padding: scene.options ? '14px 30px' : '18px 36px',
             borderRadius: 22,
             backgroundColor: 'rgba(16, 185, 129, 0.24)',
             border: '3px solid #34D399',
             fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-            fontSize: 48,
+            fontSize: scene.options ? 40 : 48,
             fontWeight: 900,
             color: '#6EE7B7',
             textAlign: 'center',
