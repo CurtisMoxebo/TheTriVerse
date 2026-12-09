@@ -151,6 +151,12 @@ describe('Express API integration tests', () => {
     expect(res.body.job.videoType).toBe('quiz');
     const finished = await pollUntilDone(res.body.job.id);
     expect(finished.status).toBe('completed');
+
+    const latestRes = await request(app).get('/api/jobs/latest').expect(200);
+    expect(latestRes.body.job.id).toBe(res.body.job.id);
+
+    const latestDownload = await request(app).get('/api/jobs/latest/download').expect(200);
+    expect(latestDownload.headers['content-disposition']).toContain('attachment');
   });
 
   it('returns 400 on invalid payloads and 404 on unknown job IDs', async () => {

@@ -229,8 +229,39 @@ export function createApp(deps: AppDependencies) {
     handleCreateJob(req, res, String(req.params.videoType))
   );
 
+  const sendJobDownload = (res: Response, job: ReturnType<JobManager['getJob']>, refId: string) => {
+    if (!job) {
+      res.status(404).json({ error: formatTemplate(COPY.errors.jobNotFound, { id: refId }) });
+      return;
+    }
+
+    if (job.status !== 'completed' || !job.outputFilePath || !fs.existsSync(job.outputFilePath)) {
+      res.status(409).json({
+        error: formatTemplate(COPY.errors.jobNotReady, { id: job.id, status: job.status }),
+      });
+      return;
+    }
+
+    const fileName = `triverse-${job.videoType}-${job.id.slice(0, 8)}.mp4`;
+    res.download(job.outputFilePath, fileName);
+  };
+
   app.get('/api/jobs', (_req: Request, res: Response) => {
     res.json({ jobs: deps.jobManager.listJobs() });
+  });
+
+  app.get('/api/jobs/latest', (_req: Request, res: Response) => {
+    const latest = deps.jobManager.listJobs()[0];
+    if (!latest) {
+      res.status(404).json({ error: formatTemplate(COPY.errors.jobNotFound, { id: 'latest' }) });
+      return;
+    }
+    res.json({ job: latest });
+  });
+
+  app.get('/api/jobs/latest/download', (_req: Request, res: Response) => {
+    const latest = deps.jobManager.listJobs()[0];
+    sendJobDownload(res, latest, 'latest');
   });
 
   app.get('/api/jobs/:id', (req: Request, res: Response) => {
@@ -279,20 +310,7 @@ export function createApp(deps: AppDependencies) {
   app.get('/api/jobs/:id/download', (req: Request, res: Response) => {
     const id = String(req.params.id);
     const job = deps.jobManager.getJob(id);
-    if (!job) {
-      res.status(404).json({ error: formatTemplate(COPY.errors.jobNotFound, { id }) });
-      return;
-    }
-
-    if (job.status !== 'completed' || !job.outputFilePath || !fs.existsSync(job.outputFilePath)) {
-      res.status(409).json({
-        error: formatTemplate(COPY.errors.jobNotReady, { id, status: job.status }),
-      });
-      return;
-    }
-
-    const fileName = `triverse-${job.videoType}-${job.id.slice(0, 8)}.mp4`;
-    res.download(job.outputFilePath, fileName);
+    sendJobDownload(res, job, id);
   });
 
   return app;
