@@ -152,6 +152,13 @@ describe('timeline builder', () => {
     const firstReveal = timeline.scenes.find((s) => s.id === 'scene-reveal-1');
     const lastCta = timeline.scenes.find((s) => s.kind === 'comment-cta');
 
+    expect(timeline.layoutMode).toBe('viral-mcq');
+    expect(timeline.scenes[0].kind).toBe('question');
+    expect(timeline.scenes.some((s) => s.kind === 'intro')).toBe(false);
+    expect(timeline.scenes.some((s) => s.kind === 'outro')).toBe(false);
+    expect(segments.find((s) => s.id === 'q-1')?.text).toBe('Which planet has the most moons?');
+    expect(segments.find((s) => s.id === 'a-1')?.text).toBe('Answer B, Saturn');
+
     expect(firstQ?.options).toEqual({ a: 'Jupiter', b: 'Saturn', c: 'Uranus' });
     expect(firstQ?.revealedOption).toBeUndefined();
     expect(firstCountdown?.options).toEqual({ a: 'Jupiter', b: 'Saturn', c: 'Uranus' });

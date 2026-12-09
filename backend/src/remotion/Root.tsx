@@ -13,6 +13,7 @@ const DEFAULT_TIMELINE: RenderTimeline = {
   height: VIDEO_DEFAULTS.HEIGHT,
   totalFrames: VIDEO_DEFAULTS.FPS * 5,
   videoType: 'quiz',
+  layoutMode: 'list-card',
   badgeText: COPY.overlay.quizBadge,
   title: 'Trivia Preview',
   items: [],

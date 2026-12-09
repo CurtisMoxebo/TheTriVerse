@@ -26,6 +26,7 @@ describe('pluggable video renderers', () => {
         height: VIDEO_DEFAULTS.HEIGHT,
         totalFrames: 300,
         videoType: 'quiz',
+        layoutMode: 'list-card',
         badgeText: 'TRIVIA QUIZ',
         title: 'Test',
         items: [],

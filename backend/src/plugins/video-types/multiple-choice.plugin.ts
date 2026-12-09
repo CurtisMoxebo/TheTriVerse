@@ -71,15 +71,24 @@ export const multipleChoiceVideoTypePlugin: VideoTypePlugin<MultipleChoicePayloa
   },
   payloadSchema: multipleChoicePayloadSchema,
   buildPlan(payload: MultipleChoicePayload, settings: VideoSettings): NormalizedVideoPlan {
-    const normalized = payload.questions.map((q) => ({
-      question: q.question,
-      options: q.options,
-      correctOption: q.correctOption,
-      answer: `${q.correctOption.toUpperCase()}. ${q.options[q.correctOption]}`,
-    }));
+    const normalized = payload.questions.map((q) => {
+      const letter = q.correctOption.toUpperCase();
+      const optionText = q.options[q.correctOption];
+      return {
+        question: q.question,
+        options: q.options,
+        correctOption: q.correctOption,
+        answer: `${letter}. ${optionText}`,
+        revealSpeech: formatTemplate(COPY.tts.multipleChoiceReveal, {
+          letter,
+          option: optionText,
+        }),
+      };
+    });
 
     return {
       videoType: this.id,
+      layoutMode: 'viral-mcq',
       badgeText: COPY.overlay.multipleChoiceBadge,
       title: payload.title,
       introScript: formatTemplate(COPY.tts.multipleChoiceIntro, {
@@ -87,7 +96,10 @@ export const multipleChoiceVideoTypePlugin: VideoTypePlugin<MultipleChoicePayloa
         seconds: settings.countdownSeconds,
       }),
       outroScript: COPY.tts.outro,
-      showListLayout: true,
+      showListLayout: false,
+      skipIntro: true,
+      skipOutro: true,
+      includeNumberPrefix: false,
       items: markSequentialItems(normalized),
     };
   },

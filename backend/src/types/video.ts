@@ -1,6 +1,7 @@
 import { ChoiceKey, DifficultyTier, PipelineStageId } from '../config/defaults';
 
 export type ChoiceOptions = Record<ChoiceKey, string>;
+export type VideoLayoutMode = 'list-card' | 'viral-mcq';
 
 export interface VideoSettings {
   backgroundId: string;
@@ -18,18 +19,23 @@ export interface NormalizedTriviaItem {
   options?: ChoiceOptions;
   correctOption?: ChoiceKey;
   answer: string;
+  revealSpeech?: string;
   tier?: DifficultyTier;
   isLast: boolean;
 }
 
 export interface NormalizedVideoPlan {
   videoType: string;
+  layoutMode?: VideoLayoutMode;
   badgeText: string;
   title: string;
   description?: string;
   introScript: string;
   outroScript: string;
   showListLayout: boolean;
+  skipIntro?: boolean;
+  skipOutro?: boolean;
+  includeNumberPrefix?: boolean;
   items: NormalizedTriviaItem[];
 }
 
@@ -101,6 +107,7 @@ export interface RenderTimeline {
   height: number;
   totalFrames: number;
   videoType: string;
+  layoutMode: VideoLayoutMode;
   badgeText: string;
   title: string;
   description?: string;

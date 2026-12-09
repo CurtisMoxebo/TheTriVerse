@@ -16,8 +16,12 @@ export interface ScriptSegment {
 }
 
 export function extractScriptSegments(plan: NormalizedVideoPlan): ScriptSegment[] {
-  const segments: ScriptSegment[] = [{ id: 'intro', text: plan.introScript }];
+  const segments: ScriptSegment[] = [];
+  if (!plan.skipIntro) {
+    segments.push({ id: 'intro', text: plan.introScript });
+  }
 
+  const useNumberPrefix = plan.includeNumberPrefix ?? true;
   let currentTier: DifficultyTier | undefined;
   for (const item of plan.items) {
     if (item.tier && item.tier !== currentTier) {
@@ -31,7 +35,9 @@ export function extractScriptSegments(plan: NormalizedVideoPlan): ScriptSegment[
     }
 
     const questionScript = item.question
-      ? formatTemplate(COPY.tts.questionPrefix, { index: item.index, question: item.question })
+      ? useNumberPrefix
+        ? formatTemplate(COPY.tts.questionPrefix, { index: item.index, question: item.question })
+        : item.question
       : formatTemplate(COPY.tts.imagePrompt, { index: item.index });
     segments.push({ id: `q-${item.index}`, text: questionScript });
 
@@ -40,12 +46,15 @@ export function extractScriptSegments(plan: NormalizedVideoPlan): ScriptSegment[
     } else {
       segments.push({
         id: `a-${item.index}`,
-        text: formatTemplate(COPY.tts.answerReveal, { answer: item.answer }),
+        text:
+          item.revealSpeech ?? formatTemplate(COPY.tts.answerReveal, { answer: item.answer }),
       });
     }
   }
 
-  segments.push({ id: 'outro', text: plan.outroScript });
+  if (!plan.skipOutro) {
+    segments.push({ id: 'outro', text: plan.outroScript });
+  }
   return segments;
 }
 
@@ -78,21 +87,23 @@ export function buildRenderTimeline(params: {
     cursorFrame += scene.durationFrames;
   };
 
-  // 1. Intro
-  const introClip = ttsClips.get('intro');
-  const introSec = Math.max(
-    VIDEO_DEFAULTS.INTRO_MIN_DURATION_SEC,
-    (introClip?.durationSec ?? 2) + VIDEO_DEFAULTS.INTRO_PADDING_SEC
-  );
-  pushScene({
-    id: 'scene-intro',
-    kind: 'intro',
-    durationFrames: secondsToFrames(introSec, fps),
-    title: plan.title,
-    subtitle: plan.description,
-    ttsClip: introClip,
-    revealedUpToIndex: 0,
-  });
+  // 1. Intro (optional per plan)
+  if (!plan.skipIntro) {
+    const introClip = ttsClips.get('intro');
+    const introSec = Math.max(
+      VIDEO_DEFAULTS.INTRO_MIN_DURATION_SEC,
+      (introClip?.durationSec ?? 2) + VIDEO_DEFAULTS.INTRO_PADDING_SEC
+    );
+    pushScene({
+      id: 'scene-intro',
+      kind: 'intro',
+      durationFrames: secondsToFrames(introSec, fps),
+      title: plan.title,
+      subtitle: plan.description,
+      ttsClip: introClip,
+      revealedUpToIndex: 0,
+    });
+  }
 
   // 2. Per-item loop
   let activeTier: DifficultyTier | undefined;
@@ -191,22 +202,24 @@ export function buildRenderTimeline(params: {
     }
   }
 
-  // 3. Outro
-  const outroClip = ttsClips.get('outro');
-  const outroSec = Math.max(
-    VIDEO_DEFAULTS.OUTRO_DURATION_SEC,
-    (outroClip?.durationSec ?? 1.2) + 0.3
-  );
-  pushScene({
-    id: 'scene-outro',
-    kind: 'outro',
-    durationFrames: secondsToFrames(outroSec, fps),
-    title: COPY.overlay.scorePrompt,
-    subtitle: plan.title,
-    ttsClip: outroClip,
-    revealedUpToIndex,
-    commentCtaOnLast: true,
-  });
+  // 3. Outro (optional per plan)
+  if (!plan.skipOutro) {
+    const outroClip = ttsClips.get('outro');
+    const outroSec = Math.max(
+      VIDEO_DEFAULTS.OUTRO_DURATION_SEC,
+      (outroClip?.durationSec ?? 1.2) + 0.3
+    );
+    pushScene({
+      id: 'scene-outro',
+      kind: 'outro',
+      durationFrames: secondsToFrames(outroSec, fps),
+      title: COPY.overlay.scorePrompt,
+      subtitle: plan.title,
+      ttsClip: outroClip,
+      revealedUpToIndex,
+      commentCtaOnLast: true,
+    });
+  }
 
   return {
     fps,
@@ -214,6 +227,7 @@ export function buildRenderTimeline(params: {
     height,
     totalFrames: cursorFrame,
     videoType: plan.videoType,
+    layoutMode: plan.layoutMode ?? 'list-card',
     badgeText: plan.badgeText,
     title: plan.title,
     description: plan.description,
