@@ -135,7 +135,7 @@ export const ViralMcqScene: React.FC<ViralMcqSceneProps> = ({ scene }) => {
             gap: '8px 16px',
           }}
         >
-          {/* Floating yellow '?' badge */}
+          {/* Floating yellow question-number badge (top-right) */}
           <div
             style={{
               position: 'absolute',
@@ -151,12 +151,12 @@ export const ViralMcqScene: React.FC<ViralMcqSceneProps> = ({ scene }) => {
               alignItems: 'center',
               justifyContent: 'center',
               fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-              fontSize: 58,
+              fontSize: 52,
               fontWeight: 900,
               color: '#0F172A',
             }}
           >
-            ?
+            {scene.itemIndex ?? 1}
           </div>
 
           {questionWords.map((word, idx) => {
