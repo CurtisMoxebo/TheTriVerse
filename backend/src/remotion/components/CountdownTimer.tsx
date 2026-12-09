@@ -5,13 +5,17 @@ import { COPY } from '../../config/copy';
 interface CountdownTimerProps {
   totalSeconds: number;
   accentColor?: string;
+  urgentColor?: string;
   size?: number;
+  showUnit?: boolean;
 }
 
 export const CountdownTimer: React.FC<CountdownTimerProps> = ({
   totalSeconds,
   accentColor = '#38BDF8',
+  urgentColor = '#FB7185',
   size = 186,
+  showUnit = true,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -21,7 +25,7 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
   const displayNumber = Math.max(1, Math.ceil(remainingSec));
   const progress = Math.max(0, Math.min(1, remainingSec / Math.max(1, totalSeconds)));
   const isUrgent = remainingSec <= 2.0;
-  const ringColor = isUrgent ? '#FB7185' : accentColor;
+  const ringColor = isUrgent ? urgentColor : accentColor;
 
   const secondFrame = frame % fps;
   const pulse = spring({
@@ -90,7 +94,9 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
           }}
         >
           {displayNumber}
-          <span style={{ fontSize: unitFontSize, opacity: 0.8 }}>{COPY.overlay.countdownUnit}</span>
+          {showUnit ? (
+            <span style={{ fontSize: unitFontSize, opacity: 0.8 }}>{COPY.overlay.countdownUnit}</span>
+          ) : null}
         </div>
       </div>
     </div>

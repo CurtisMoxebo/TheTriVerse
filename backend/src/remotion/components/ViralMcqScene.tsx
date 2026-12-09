@@ -5,6 +5,7 @@ import { CHOICE_KEYS } from '../../config/defaults';
 import { getActiveCaptionWindow } from '../../services/captions';
 import { TimelineScene } from '../../types/video';
 import { CaptionOverlay } from './CaptionOverlay';
+import { CountdownTimer } from './CountdownTimer';
 
 interface ViralMcqSceneProps {
   scene: TimelineScene;
@@ -12,80 +13,6 @@ interface ViralMcqSceneProps {
 
 const OUTLINE_SHADOW =
   '0 4px 14px rgba(0, 0, 0, 0.92), -2.5px -2.5px 0 #000000, 2.5px -2.5px 0 #000000, -2.5px 2.5px 0 #000000, 2.5px 2.5px 0 #000000';
-
-const SegmentedCountdownRing: React.FC<{ totalSeconds: number }> = ({ totalSeconds }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-
-  const elapsedSec = frame / fps;
-  const remainingSec = Math.max(0, totalSeconds - elapsedSec);
-  const displayNumber = Math.max(1, Math.ceil(remainingSec));
-  const fractionRemaining = Math.max(0, Math.min(1, remainingSec / Math.max(1, totalSeconds)));
-
-  const secondFrame = frame % fps;
-  const pulse = spring({
-    frame: secondFrame,
-    fps,
-    config: { damping: 14, stiffness: 240 },
-  });
-  const scale = 1 + (1 - pulse) * 0.12;
-
-  const size = 156;
-  const cx = size / 2;
-  const cy = size / 2;
-  const totalTicks = 28;
-  const activeTicks = Math.ceil(fractionRemaining * totalTicks);
-
-  return (
-    <div
-      style={{
-        position: 'relative',
-        width: size,
-        height: size,
-        transform: `scale(${scale})`,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <svg width={size} height={size}>
-        <circle cx={cx} cy={cy} r={60} fill="rgba(15, 23, 42, 0.55)" />
-        {Array.from({ length: totalTicks }, (_, i) => {
-          const angle = (i / totalTicks) * 2 * Math.PI - Math.PI / 2;
-          const x1 = cx + Math.cos(angle) * 58;
-          const y1 = cy + Math.sin(angle) * 58;
-          const x2 = cx + Math.cos(angle) * 72;
-          const y2 = cy + Math.sin(angle) * 72;
-          const isRed = i < activeTicks;
-          return (
-            <line
-              key={i}
-              x1={x1}
-              y1={y1}
-              x2={x2}
-              y2={y2}
-              stroke={isRed ? '#EF4444' : 'rgba(255, 255, 255, 0.85)'}
-              strokeWidth={5.5}
-              strokeLinecap="round"
-            />
-          );
-        })}
-      </svg>
-      <div
-        style={{
-          position: 'absolute',
-          fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-          fontSize: 64,
-          fontWeight: 900,
-          color: '#EF4444',
-          textShadow: '0 2px 10px rgba(0, 0, 0, 0.9), 0 0 2px #FFFFFF',
-        }}
-      >
-        {displayNumber}
-      </div>
-    </div>
-  );
-};
 
 export const ViralMcqScene: React.FC<ViralMcqSceneProps> = ({ scene }) => {
   const frame = useCurrentFrame();
@@ -253,7 +180,13 @@ export const ViralMcqScene: React.FC<ViralMcqSceneProps> = ({ scene }) => {
         }}
       >
         {scene.kind === 'countdown' && scene.countdownSeconds ? (
-          <SegmentedCountdownRing totalSeconds={scene.countdownSeconds} />
+          <CountdownTimer
+            totalSeconds={scene.countdownSeconds}
+            accentColor="#EF4444"
+            urgentColor="#EF4444"
+            size={164}
+            showUnit={false}
+          />
         ) : null}
 
         {scene.kind === 'comment-cta' ? (
