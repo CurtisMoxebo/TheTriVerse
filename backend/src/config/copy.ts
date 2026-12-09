@@ -16,6 +16,8 @@ export const COPY = {
     quizIntro: '{{title}}. You have {{seconds}} seconds for each question. Let us begin!',
     imageGuessIntro: '{{title}}. {{description}}. You have {{seconds}} seconds for each one!',
     tieredIntro: '{{title}}. Four difficulty levels from easy to expert. How far can you go?',
+    multipleChoiceIntro:
+      '{{title}}. Pick A, B, or C before the {{seconds}} second timer ends. Let us go!',
     tierAnnounce: 'Level {{tierLabel}}! Get ready.',
     questionPrefix: 'Number {{index}}. {{question}}',
     imagePrompt: 'Number {{index}}. What is this?',
@@ -35,6 +37,7 @@ export const COPY = {
     imageGuessBadge: 'GUESS THE IMAGE',
     quizBadge: 'TRIVIA QUIZ',
     tieredBadge: 'DIFFICULTY CHALLENGE',
+    multipleChoiceBadge: 'A • B • C QUIZ',
   },
   social: {
     quizBody:
@@ -43,6 +46,8 @@ export const COPY = {
       '{{title}}: {{description}} — Test your eyes on {{count}} rounds! Drop your guess for #{{count}} in the comments!',
     tieredBody:
       '{{title}} — From Easy to Expert across {{count}} questions! How many did you get, and what is your answer for #{{count}}?',
+    multipleChoiceBody:
+      '{{title}} — A, B, or C across {{count}} questions! Comment your pick for #{{count}} below!',
     hashtagLine: SOCIAL_HASHTAGS.join(' '),
   },
   errors: {

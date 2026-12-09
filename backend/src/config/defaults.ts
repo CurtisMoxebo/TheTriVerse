@@ -30,13 +30,19 @@ export const QUIZ_LIMITS = {
   STANDARD_MAX_ITEMS: 20,
   IMAGE_GUESS_MIN_ITEMS: 5,
   IMAGE_GUESS_MAX_ITEMS: 20,
+  MULTIPLE_CHOICE_MIN_ITEMS: 5,
+  MULTIPLE_CHOICE_MAX_ITEMS: 20,
   TIER_MIN_ITEMS: 2,
   TIER_MAX_ITEMS: 5,
   MAX_TITLE_LENGTH: 120,
   MAX_DESCRIPTION_LENGTH: 280,
   MAX_QUESTION_LENGTH: 240,
   MAX_ANSWER_LENGTH: 120,
+  MAX_OPTION_LENGTH: 100,
 } as const;
+
+export const CHOICE_KEYS = ['a', 'b', 'c'] as const;
+export type ChoiceKey = (typeof CHOICE_KEYS)[number];
 
 export const DIFFICULTY_TIERS = ['easy', 'medium', 'hard', 'expert'] as const;
 export type DifficultyTier = (typeof DIFFICULTY_TIERS)[number];

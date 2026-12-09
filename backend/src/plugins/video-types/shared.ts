@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { COPY, formatTemplate } from '../../config/copy';
-import { QUIZ_LIMITS, VIDEO_DEFAULTS } from '../../config/defaults';
+import { CHOICE_KEYS, QUIZ_LIMITS, VIDEO_DEFAULTS } from '../../config/defaults';
 import { NormalizedTriviaItem, VideoSettings } from '../../types/video';
 
 export const titleSchema = z
@@ -35,6 +35,26 @@ export const imageGuessItemSchema = z.object({
     .trim()
     .min(1, 'Answer is required')
     .max(QUIZ_LIMITS.MAX_ANSWER_LENGTH),
+});
+
+const optionTextSchema = z
+  .string()
+  .trim()
+  .min(1, 'Option text is required')
+  .max(QUIZ_LIMITS.MAX_OPTION_LENGTH);
+
+export const multipleChoiceItemSchema = z.object({
+  question: z
+    .string()
+    .trim()
+    .min(1, 'Question is required')
+    .max(QUIZ_LIMITS.MAX_QUESTION_LENGTH),
+  options: z.object({
+    a: optionTextSchema,
+    b: optionTextSchema,
+    c: optionTextSchema,
+  }),
+  correctOption: z.enum(CHOICE_KEYS),
 });
 
 export const videoSettingsSchema: z.ZodType<VideoSettings, z.ZodTypeDef, Partial<VideoSettings>> = z.object({

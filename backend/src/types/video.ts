@@ -1,4 +1,6 @@
-import { DifficultyTier, PipelineStageId } from '../config/defaults';
+import { ChoiceKey, DifficultyTier, PipelineStageId } from '../config/defaults';
+
+export type ChoiceOptions = Record<ChoiceKey, string>;
 
 export interface VideoSettings {
   backgroundId: string;
@@ -13,6 +15,8 @@ export interface NormalizedTriviaItem {
   index: number; // 1-based
   question?: string;
   imageUrl?: string;
+  options?: ChoiceOptions;
+  correctOption?: ChoiceKey;
   answer: string;
   tier?: DifficultyTier;
   isLast: boolean;
@@ -58,6 +62,8 @@ export interface TimelineScene {
   questionText?: string;
   answerText?: string;
   imageUrl?: string;
+  options?: ChoiceOptions;
+  revealedOption?: ChoiceKey;
   ttsClip?: TtsClip;
   countdownSeconds?: number;
   revealedUpToIndex: number; // items 1..revealedUpToIndex are revealed
